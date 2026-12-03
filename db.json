@@ -1,0 +1,126 @@
+{
+  "peminjaman": [
+    {
+      "id": 1,
+      "peminjam": "Budi Santoso",
+      "buku": {
+        "id": 101,
+        "judul": "Pemrograman Kotlin Multiplatform",
+        "penulis": "Jane Doe",
+        "isbn": "978-602-0001-01-1",
+        "kategori": "Teknologi"
+      },
+      "tanggalPinjam": "2026-11-20",
+      "catatan": "Referensi praktikum PAM",
+      "status": "Disetujui",
+      "batasPinjam": "7 Hari",
+      "petugas": "Ibu Sari"
+    },
+    {
+      "id": 2,
+      "peminjam": "Siti Aminah",
+      "buku": {
+        "id": 102,
+        "judul": "Clean Architecture",
+        "penulis": "Robert C. Martin",
+        "isbn": "978-013-4494-16-6",
+        "kategori": "Rekayasa Perangkat Lunak"
+      },
+      "tanggalPinjam": "2026-11-21",
+      "catatan": null,
+      "status": "Disetujui",
+      "batasPinjam": "14 Hari",
+      "petugas": "Pak Hendra"
+    },
+    {
+      "id": 3,
+      "peminjam": "Rizky Pratama",
+      "buku": {
+        "id": 103,
+        "judul": "Algoritma dan Struktur Data",
+        "penulis": "Rinaldi Munir",
+        "isbn": "978-602-1514-88-7",
+        "kategori": "Ilmu Komputer"
+      },
+      "tanggalPinjam": "2026-11-22",
+      "catatan": "Persiapan ujian tengah semester",
+      "status": "Ditolak",
+      "alasan": "Stok buku sedang habis dipinjam"
+    },
+    {
+      "id": 4,
+      "peminjam": "Nadia Putri",
+      "buku": {
+        "id": 104,
+        "judul": "Desain Antarmuka Pengguna Modern",
+        "penulis": "Don Norman",
+        "isbn": "978-046-5050-65-9",
+        "kategori": "UI/UX"
+      },
+      "tanggalPinjam": "2026-11-24",
+      "catatan": "Bahan tugas besar desain",
+      "status": "Disetujui",
+      "batasPinjam": "7 Hari",
+      "petugas": "Ibu Sari"
+    },
+    {
+      "id": 5,
+      "peminjam": "Fajar Nugroho",
+      "buku": {
+        "id": 105,
+        "judul": "Basis Data Relasional",
+        "penulis": "Abdul Kadir",
+        "isbn": "978-979-2951-20-2",
+        "kategori": null
+      },
+      "tanggalPinjam": "2026-11-25",
+      "catatan": null,
+      "status": "Diajukan"
+    },
+    {
+      "id": 6,
+      "peminjam": "Dewi Lestari",
+      "buku": {
+        "id": 106,
+        "judul": "Jaringan Komputer Dasar",
+        "penulis": "Andrew S. Tanenbaum",
+        "isbn": "978-013-2126-95-3",
+        "kategori": "Jaringan"
+      },
+      "tanggalPinjam": "2026-11-26",
+      "catatan": "Dibutuhkan untuk modul jaringan",
+      "status": "Disetujui",
+      "batasPinjam": "7 Hari",
+      "petugas": "Pak Hendra"
+    },
+    {
+      "id": 7,
+      "peminjam": "Andi Wijaya",
+      "buku": {
+        "id": 107,
+        "judul": "Compose Multiplatform Praktis",
+        "penulis": "Hadi Kusuma",
+        "isbn": "978-602-8888-12-4",
+        "kategori": "Mobile"
+      },
+      "tanggalPinjam": "2026-11-28",
+      "catatan": "Implementasi state hoisting & navigation",
+      "status": "Diajukan"
+    },
+    {
+      "id": 8,
+      "peminjam": "Maya Salsabila",
+      "buku": {
+        "id": 108,
+        "judul": "Pengujian Perangkat Lunak Otomatis",
+        "penulis": "Kent Beck",
+        "isbn": "978-032-1146-53-3",
+        "kategori": "Testing"
+      },
+      "tanggalPinjam": "2026-11-30",
+      "catatan": "Keterlambatan pengembalian sebelumnya",
+      "status": "Ditolak",
+      "alasan": "Masih ada denda pengembalian aktif"
+    }
+  ]
+}
