@@ -55,3 +55,42 @@ Tangkapan Layar Aplikasi (Android) :
 | Form Tambah Peminjaman | Daftar Setelah Data Ditambah |
 | :---: | :---: |
 | <img src="Screenshots/Form%20Peminjaman%20-%20P4.png" alt="Form Tambah Peminjaman" width="280" /> | <img src="Screenshots/Daftar%20Setelah%20Tambah%20-%20P4.png" alt="Daftar Setelah Data Ditambah" width="280" /> |
+
+### Minggu 5
+| Nama                     | Bagian Dikerjakan                                                                                                                |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Menambahkan dependency `navigation-compose` & `serialization`, 5 rute bertipe (`Rute.kt`), serta helper `pindahTab`.             |
+| Ibrahim Budi Satria      | Membuat `DetailPeminjamanViewModel`, `LayarDetailPeminjaman`, dan `pantauDetail(id)` di `SumberPeminjamanPalsu`.                 |
+| Ariq Ramadhinov Ronny    | Membuat layar tab `LayarAsistenScreen` sebagai placeholder fitur AI perpustakaan untuk Pertemuan 9.                              |
+| Sahiva Syamdo Vinoza     | Membuat layar tab `LayarProfilScreen` yang menampilkan ringkasan peminjaman dan profil anggota Kelompok 14.                      |
+| Hezkiel Rajani Aritonang | Menghubungkan 5 layar dengan `NavHost` dan `NavigationBar` (`popUpTo`, `saveState`, `restoreState`) di `App.kt` + unit test.     |
+
+Peta Navigasi Lima Layar :
+
+```mermaid
+flowchart TD
+    subgraph BottomBar["NavigationBar (3 Tab Utama)"]
+        B["RuteBeranda - Daftar Peminjaman"]
+        A["RuteAsisten - Asisten Pustaka AI"]
+        P["RuteProfil - Profil & Kelompok"]
+    end
+
+    B <-->|"pindahTab (popUpTo + saveState + restoreState)"| A
+    A <-->|"pindahTab (popUpTo + saveState + restoreState)"| P
+    B <-->|"pindahTab (popUpTo + saveState + restoreState)"| P
+
+    B -->|"Ketuk kartu peminjaman"| D["RuteDetail(id) - Detail Peminjaman"]
+    B -->|"Ketuk FAB + Pinjam"| F["RuteForm - Form Tambah Peminjaman"]
+    D -->|"Tombol Kembali"| B
+    F -->|"Batal / Selesai Simpan"| B
+```
+
+Tangkapan Layar Kelima Layar (Android) :
+
+| Beranda (Daftar) | Detail Peminjaman | Form Tambah |
+| :---: | :---: | :---: |
+| <img src="Screenshots/Beranda%20-%20P5.jpeg" alt="Beranda" width="220" /> | <img src="Screenshots/Detail%20-%20P5.jpeg" alt="Detail Peminjaman" width="220" /> | <img src="Screenshots/Form%20-%20P5.jpeg" alt="Form Tambah" width="220" /> |
+
+| Asisten AI | Profil |
+| :---: | :---: |
+| <img src="Screenshots/Asisten%20-%20P5.jpeg" alt="Asisten AI" width="220" /> | <img src="Screenshots/Profil%20-%20P5.jpeg" alt="Profil" width="220" /> |
