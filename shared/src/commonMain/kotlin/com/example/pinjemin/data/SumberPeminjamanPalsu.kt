@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
@@ -55,6 +57,15 @@ class SumberPeminjamanPalsu(
 
         _daftar.update { it + peminjamanBaru }
         return peminjamanBaru
+    }
+
+    /**
+     * Memantau detail satu peminjaman berdasarkan [id] dari [_daftar].
+     * Mengembalikan null jika data dengan [id] tersebut tidak ditemukan.
+     */
+    fun pantauDetail(id: Int): Flow<Peminjaman?> = flow {
+        delay(250)
+        emitAll(daftar.map { list -> list.find { it.id == id } })
     }
 
     override suspend fun ambil(id: Int): Peminjaman {
