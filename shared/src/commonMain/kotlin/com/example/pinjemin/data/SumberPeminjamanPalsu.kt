@@ -5,13 +5,61 @@ import com.example.pinjemin.model.Peminjaman
 import com.example.pinjemin.model.StatusPeminjaman
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 
-class SumberPeminjamanPalsu : Sumber<Peminjaman> {
+/**
+ * Sumber data palsu yang menyimpan daftar peminjaman di dalam [MutableStateFlow]
+ * sehingga perubahan data otomatis terpantau oleh UI.
+ */
+class SumberPeminjamanPalsu(
+    dataAwal: List<Peminjaman> = daftarPeminjamanDummy
+) : Sumber<Peminjaman> {
+
+    private val _daftar = MutableStateFlow(dataAwal)
+    val daftar: StateFlow<List<Peminjaman>> = _daftar.asStateFlow()
+
+    /**
+     * Menambahkan peminjaman baru ke dalam [_daftar] dengan ID berurutan
+     * dan status awal [StatusPeminjaman.Diajukan].
+     */
+    fun tambah(
+        peminjam: String,
+        judulBuku: String,
+        penulisBuku: String,
+        isbnBuku: String,
+        kategoriBuku: String?,
+        tanggalPinjam: String,
+        catatan: String?
+    ): Peminjaman {
+        val idBaru = (_daftar.value.maxOfOrNull { it.id } ?: 0) + 1
+        val idBukuBaru = (_daftar.value.maxOfOrNull { it.buku.id } ?: 100) + 1
+
+        val peminjamanBaru = Peminjaman(
+            id = idBaru,
+            peminjam = peminjam.trim(),
+            buku = Buku(
+                id = idBukuBaru,
+                judul = judulBuku.trim(),
+                penulis = penulisBuku.trim(),
+                isbn = isbnBuku.trim().ifBlank { "-" },
+                kategori = kategoriBuku?.trim()?.takeIf { it.isNotEmpty() }
+            ),
+            tanggalPinjam = tanggalPinjam.trim(),
+            catatan = catatan?.trim()?.takeIf { it.isNotEmpty() },
+            status = StatusPeminjaman.Diajukan
+        )
+
+        _daftar.update { it + peminjamanBaru }
+        return peminjamanBaru
+    }
 
     override suspend fun ambil(id: Int): Peminjaman {
         delay(1000)
-        return Peminjaman(
+        return _daftar.value.find { it.id == id } ?: Peminjaman(
             id = id,
             peminjam = "Saya Santoso",
             buku = Buku(
