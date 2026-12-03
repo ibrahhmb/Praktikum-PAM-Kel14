@@ -1,42 +1,142 @@
 package com.example.pinjemin
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.example.pinjemin.nav.RuteAsisten
+import com.example.pinjemin.nav.RuteBeranda
+import com.example.pinjemin.nav.RuteDetail
+import com.example.pinjemin.nav.RuteForm
+import com.example.pinjemin.nav.RuteProfil
+import com.example.pinjemin.nav.TAB_UTAMA
+import com.example.pinjemin.nav.pindahTab
+import com.example.pinjemin.ui.DetailPeminjamanViewModel
 import com.example.pinjemin.ui.FormPeminjamanScreen
 import com.example.pinjemin.ui.FormPeminjamanViewModel
+import com.example.pinjemin.ui.LayarAsistenScreen
 import com.example.pinjemin.ui.LayarDaftarPeminjaman
+import com.example.pinjemin.ui.LayarDetailPeminjaman
+import com.example.pinjemin.ui.LayarProfilScreen
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        Surface(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            val nav = rememberNavController()
             val formViewModel: FormPeminjamanViewModel = viewModel { FormPeminjamanViewModel() }
             val daftarPeminjaman by formViewModel.daftarPeminjaman.collectAsState()
-            var tampilkanForm by rememberSaveable { mutableStateOf(false) }
+            val entry by nav.currentBackStackEntryAsState()
+            val destinasi = entry?.destination
 
-            if (tampilkanForm) {
-                FormPeminjamanScreen(
-                    vm = formViewModel,
-                    onKembali = { tampilkanForm = false }
-                )
-            } else {
-                LayarDaftarPeminjaman(
-                    semua = daftarPeminjaman,
-                    onTambahPeminjaman = { tampilkanForm = true }
-                )
+            val tampilkanBottomBar = destinasi == null ||
+                TAB_UTAMA.any { destinasi.hasRoute(it.rute::class) }
+
+            Scaffold(
+                containerColor = Color(0xFFF8FAFC),
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    if (tampilkanBottomBar) {
+                        NavigationBar(
+                            containerColor = Color.White
+                        ) {
+                            TAB_UTAMA.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = destinasi?.hasRoute(tab.rute::class) == true,
+                                    onClick = { pindahTab(nav, tab.rute) },
+                                    icon = {
+                                        Icon(
+                                            imageVector = tab.ikon,
+                                            contentDescription = tab.label
+                                        )
+                                    },
+                                    label = { Text(tab.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Color(0xFF1E3A8A),
+                                        selectedTextColor = Color(0xFF1E3A8A),
+                                        indicatorColor = Color(0xFFDBEAFE),
+                                        unselectedIconColor = Color(0xFF64748B),
+                                        unselectedTextColor = Color(0xFF64748B)
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                NavHost(
+                    navController = nav,
+                    startDestination = RuteBeranda,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+                ) {
+                    composable<RuteBeranda> {
+                        LayarDaftarPeminjaman(
+                            semua = daftarPeminjaman,
+                            onPilihPeminjaman = { peminjaman ->
+                                nav.navigate(RuteDetail(peminjaman.id))
+                            },
+                            onTambahPeminjaman = {
+                                nav.navigate(RuteForm)
+                            }
+                        )
+                    }
+
+                    composable<RuteAsisten> {
+                        LayarAsistenScreen()
+                    }
+
+                    composable<RuteProfil> {
+                        LayarProfilScreen(daftarPeminjaman = daftarPeminjaman)
+                    }
+
+                    composable<RuteDetail> { backStackEntry ->
+                        val rute: RuteDetail = backStackEntry.toRoute()
+                        val detailViewModel: DetailPeminjamanViewModel = viewModel(
+                            key = "detail_${rute.id}"
+                        ) {
+                            DetailPeminjamanViewModel(
+                                id = rute.id,
+                                sumber = formViewModel.sumber
+                            )
+                        }
+                        LayarDetailPeminjaman(
+                            vm = detailViewModel,
+                            onKembali = { nav.popBackStack() }
+                        )
+                    }
+
+                    composable<RuteForm> {
+                        FormPeminjamanScreen(
+                            vm = formViewModel,
+                            onKembali = { nav.popBackStack() }
+                        )
+                    }
+                }
             }
         }
     }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
  * ViewModel untuk mengelola state form tambah peminjaman dan menyimpannya ke [SumberPeminjamanPalsu].
  */
 class FormPeminjamanViewModel(
-    private val sumber: SumberPeminjamanPalsu = SumberPeminjamanPalsu()
+    val sumber: SumberPeminjamanPalsu = SumberPeminjamanPalsu()
 ) : ViewModel() {
 
     val daftarPeminjaman: StateFlow<List<Peminjaman>> = sumber.daftar
