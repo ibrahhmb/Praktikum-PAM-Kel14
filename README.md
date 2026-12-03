@@ -27,3 +27,15 @@ Tema Kelompok = Peminjaman Buku Perpustakaan
 
 Output Console :  
 ![Output Console](Screenshots/Console%20Output%20-%20P2.png)
+
+### Minggu 3
+| Nama                     | Bagian Dikerjakan                                                                        |
+| :----------------------- | :--------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Membuat 12 data dummy peminjaman buku perpustakaan (`DataDummyPeminjaman.kt`).           |
+| Ibrahim Budi Satria      | Membuat komponen `LabelStatus` untuk `sealed class StatusPeminjaman` (`LabelStatus.kt`). |
+| Ariq Ramadhinov Ronny    | Membuat komponen kartu entitas `KartuPeminjaman` (`KartuPeminjaman.kt`).                 |
+| Sahiva Syamdo Vinoza     | Membuat `LayarDaftarPeminjaman` (`LazyColumn`, pengolahan koleksi, dan FAB tambah data). |
+| Hezkiel Rajani Aritonang | Menghubungkan `App.kt` ke layar daftar dan menambahkan unit test (`DaftarPeminjamanTest`). |
+
+Tangkapan Layar Aplikasi (Android) :  
+![Layar Daftar Peminjaman](Screenshots/Layar%20Daftar%20Peminjaman%20-%20P3.png)
