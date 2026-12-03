@@ -13,8 +13,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +27,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.pinjemin.data.PeminjamanApi
+import com.example.pinjemin.data.SumberPeminjamanJaringan
+import com.example.pinjemin.data.buatClient
 import com.example.pinjemin.nav.RuteAsisten
 import com.example.pinjemin.nav.RuteBeranda
 import com.example.pinjemin.nav.RuteDetail
@@ -32,11 +37,13 @@ import com.example.pinjemin.nav.RuteForm
 import com.example.pinjemin.nav.RuteProfil
 import com.example.pinjemin.nav.TAB_UTAMA
 import com.example.pinjemin.nav.pindahTab
+import com.example.pinjemin.ui.DaftarPeminjamanScreen
+import com.example.pinjemin.ui.DaftarPeminjamanUiState
+import com.example.pinjemin.ui.DaftarPeminjamanViewModel
 import com.example.pinjemin.ui.DetailPeminjamanViewModel
 import com.example.pinjemin.ui.FormPeminjamanScreen
 import com.example.pinjemin.ui.FormPeminjamanViewModel
 import com.example.pinjemin.ui.LayarAsistenScreen
-import com.example.pinjemin.ui.LayarDaftarPeminjaman
 import com.example.pinjemin.ui.LayarDetailPeminjaman
 import com.example.pinjemin.ui.LayarProfilScreen
 
@@ -45,9 +52,26 @@ import com.example.pinjemin.ui.LayarProfilScreen
 fun App() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
+            val httpClient = remember { buatClient() }
+            DisposableEffect(httpClient) {
+                onDispose { httpClient.close() }
+            }
+
+            val sumberJaringan = remember(httpClient) {
+                SumberPeminjamanJaringan(PeminjamanApi(httpClient))
+            }
+
+            val daftarViewModel: DaftarPeminjamanViewModel = viewModel {
+                DaftarPeminjamanViewModel(sumberJaringan)
+            }
+            val formViewModel: FormPeminjamanViewModel = viewModel {
+                FormPeminjamanViewModel(sumberJaringan)
+            }
+
+            val daftarState by daftarViewModel.state.collectAsState()
+            val daftarPeminjaman = (daftarState as? DaftarPeminjamanUiState.Berhasil)?.daftar.orEmpty()
+
             val nav = rememberNavController()
-            val formViewModel: FormPeminjamanViewModel = viewModel { FormPeminjamanViewModel() }
-            val daftarPeminjaman by formViewModel.daftarPeminjaman.collectAsState()
             val entry by nav.currentBackStackEntryAsState()
             val destinasi = entry?.destination
 
@@ -95,8 +119,9 @@ fun App() {
                         .consumeWindowInsets(innerPadding)
                 ) {
                     composable<RuteBeranda> {
-                        LayarDaftarPeminjaman(
-                            semua = daftarPeminjaman,
+                        DaftarPeminjamanScreen(
+                            state = daftarState,
+                            onCobaLagi = daftarViewModel::muat,
                             onPilihPeminjaman = { peminjaman ->
                                 nav.navigate(RuteDetail(peminjaman.id))
                             },
@@ -116,12 +141,14 @@ fun App() {
 
                     composable<RuteDetail> { backStackEntry ->
                         val rute: RuteDetail = backStackEntry.toRoute()
+                        val cadangan = daftarPeminjaman.find { it.id == rute.id }
                         val detailViewModel: DetailPeminjamanViewModel = viewModel(
                             key = "detail_${rute.id}"
                         ) {
                             DetailPeminjamanViewModel(
                                 id = rute.id,
-                                sumber = formViewModel.sumber
+                                sumber = sumberJaringan,
+                                cadangan = cadangan
                             )
                         }
                         LayarDetailPeminjaman(
@@ -133,7 +160,11 @@ fun App() {
                     composable<RuteForm> {
                         FormPeminjamanScreen(
                             vm = formViewModel,
-                            onKembali = { nav.popBackStack() }
+                            onKembali = { nav.popBackStack() },
+                            onBerhasilSimpan = { nav.popBackStack() },
+                            onTersimpan = { tersimpan ->
+                                daftarViewModel.sisipkanAtauPerbarui(tersimpan)
+                            }
                         )
                     }
                 }

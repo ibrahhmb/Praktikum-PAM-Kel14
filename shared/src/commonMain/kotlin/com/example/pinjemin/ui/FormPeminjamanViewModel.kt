@@ -2,9 +2,13 @@ package com.example.pinjemin.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pinjemin.data.Sumber
 import com.example.pinjemin.data.SumberPeminjamanPalsu
+import com.example.pinjemin.data.pesanUntuk
+import com.example.pinjemin.model.Buku
 import com.example.pinjemin.model.Peminjaman
-import kotlinx.coroutines.delay
+import com.example.pinjemin.model.StatusPeminjaman
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,13 +16,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel untuk mengelola state form tambah peminjaman dan menyimpannya ke [SumberPeminjamanPalsu].
+ * ViewModel untuk mengelola state form tambah peminjaman dan mengirimnya melalui [Sumber].
  */
 class FormPeminjamanViewModel(
-    val sumber: SumberPeminjamanPalsu = SumberPeminjamanPalsu()
+    val sumber: Sumber<Peminjaman> = SumberPeminjamanPalsu()
 ) : ViewModel() {
 
-    val daftarPeminjaman: StateFlow<List<Peminjaman>> = sumber.daftar
+    val daftarPeminjaman: StateFlow<List<Peminjaman>> =
+        (sumber as? SumberPeminjamanPalsu)?.daftar ?: MutableStateFlow(emptyList())
 
     private val _uiState = MutableStateFlow(FormPeminjamanUiState())
     val uiState: StateFlow<FormPeminjamanUiState> = _uiState.asStateFlow()
@@ -56,9 +61,13 @@ class FormPeminjamanViewModel(
     }
 
     /**
-     * Memvalidasi state form lalu menyimpan peminjaman baru melalui [viewModelScope].
+     * Memvalidasi state form lalu mengirim peminjaman baru melalui [viewModelScope].
+     * Bila gagal karena kesalahan jaringan, isi form dipertahankan dan pesan error ditampilkan.
      */
-    fun simpan(onBerhasil: () -> Unit = {}) {
+    fun simpan(
+        onBerhasil: () -> Unit = {},
+        onTersimpan: (Peminjaman) -> Unit = {}
+    ) {
         if (!_uiState.value.bisaSimpan) {
             _uiState.update {
                 it.copy(pesan = "Lengkapi nama peminjam, judul buku, penulis, dan tanggal pinjam.")
@@ -67,8 +76,11 @@ class FormPeminjamanViewModel(
         }
 
         viewModelScope.launch {
-            prosesSimpan()
-            onBerhasil()
+            val hasil = prosesSimpan()
+            if (hasil != null) {
+                onTersimpan(hasil)
+                onBerhasil()
+            }
         }
     }
 
@@ -77,21 +89,38 @@ class FormPeminjamanViewModel(
         if (!state.bisaSimpan) return null
 
         _uiState.update { it.copy(sedangMenyimpan = true, pesan = null) }
-        delay(400)
 
-        val peminjamanBaru = sumber.tambah(
-            peminjam = state.namaPeminjam,
-            judulBuku = state.judulBuku,
-            penulisBuku = state.penulisBuku,
-            isbnBuku = state.isbnBuku,
-            kategoriBuku = state.kategoriBuku,
-            tanggalPinjam = state.tanggalPinjam,
-            catatan = state.catatan
+        val kandidat = Peminjaman(
+            id = 0,
+            peminjam = state.namaPeminjam.trim(),
+            buku = Buku(
+                id = 0,
+                judul = state.judulBuku.trim(),
+                penulis = state.penulisBuku.trim(),
+                isbn = state.isbnBuku.trim().ifBlank { "-" },
+                kategori = state.kategoriBuku.trim().takeIf { it.isNotEmpty() }
+            ),
+            tanggalPinjam = state.tanggalPinjam.trim(),
+            catatan = state.catatan.trim().takeIf { it.isNotEmpty() },
+            status = StatusPeminjaman.Diajukan
         )
 
-        _uiState.value = FormPeminjamanUiState(
-            pesan = "Peminjaman #${peminjamanBaru.id} berhasil diajukan"
-        )
-        return peminjamanBaru
+        return try {
+            val peminjamanBaru = sumber.kirim(kandidat)
+            _uiState.value = FormPeminjamanUiState(
+                pesan = "Peminjaman #${peminjamanBaru.id} berhasil diajukan"
+            )
+            peminjamanBaru
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(
+                    sedangMenyimpan = false,
+                    pesan = pesanUntuk(e)
+                )
+            }
+            null
+        }
     }
 }

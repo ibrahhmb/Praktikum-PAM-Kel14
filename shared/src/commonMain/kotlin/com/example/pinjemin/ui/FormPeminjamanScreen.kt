@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pinjemin.model.Peminjaman
 
 /**
  * Layar form tambah peminjaman buku perpustakaan yang membaca state
@@ -46,6 +47,7 @@ fun FormPeminjamanScreen(
     vm: FormPeminjamanViewModel = viewModel { FormPeminjamanViewModel() },
     onKembali: () -> Unit = {},
     onBerhasilSimpan: () -> Unit = onKembali,
+    onTersimpan: (Peminjaman) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by vm.uiState.collectAsState()
@@ -175,7 +177,12 @@ fun FormPeminjamanScreen(
                     }
 
                     Button(
-                        onClick = { vm.simpan(onBerhasil = onBerhasilSimpan) },
+                        onClick = {
+                            vm.simpan(
+                                onBerhasil = onBerhasilSimpan,
+                                onTersimpan = onTersimpan
+                            )
+                        },
                         enabled = state.bisaSimpan,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
