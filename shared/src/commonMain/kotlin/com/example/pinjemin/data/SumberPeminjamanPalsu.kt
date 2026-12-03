@@ -68,6 +68,18 @@ class SumberPeminjamanPalsu(
         emitAll(daftar.map { list -> list.find { it.id == id } })
     }
 
+    override suspend fun semua(): List<Peminjaman> = _daftar.value
+
+    override suspend fun kirim(baru: Peminjaman): Peminjaman = tambah(
+        peminjam = baru.peminjam,
+        judulBuku = baru.buku.judul,
+        penulisBuku = baru.buku.penulis,
+        isbnBuku = baru.buku.isbn,
+        kategoriBuku = baru.buku.kategori,
+        tanggalPinjam = baru.tanggalPinjam,
+        catatan = baru.catatan
+    )
+
     override suspend fun ambil(id: Int): Peminjaman {
         delay(1000)
         return _daftar.value.find { it.id == id } ?: Peminjaman(
