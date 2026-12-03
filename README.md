@@ -94,3 +94,21 @@ Tangkapan Layar Kelima Layar (Android) :
 | Asisten AI | Profil |
 | :---: | :---: |
 | <img src="Screenshots/Asisten%20-%20P5.jpeg" alt="Asisten AI" width="220" /> | <img src="Screenshots/Profil%20-%20P5.jpeg" alt="Profil" width="220" /> |
+
+### Minggu 6
+| Nama                     | Bagian Dikerjakan                                                                                                                               |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Menyiapkan mock REST API (`db.json` via My JSON Server), dependensi Ktor & `INTERNET` permission, `PeminjamanDto`, serta `PeminjamanApi` (GET & POST). |
+| Ibrahim Budi Satria      | Membuat konfigurasi `HttpClient` (`Jaringan.kt`), pemetaan `PesanError.kt`, dan memperbarui kontrak `Sumber.kt` (`ambilSemua`, `muatUlang`, `tambah` suspend). |
+| Ariq Ramadhinov Ronny    | Mengimplementasikan `SumberPeminjamanJaringan` (jaringan + fallback/state lokal) dan menyesuaikan `SumberPeminjamanPalsu`.                       |
+| Sahiva Syamdo Vinoza     | Membuat `DaftarPeminjamanUiState` (Memuat, Berhasil, Gagal), `DaftarPeminjamanViewModel`, komponen `PesanGagal`, serta `DaftarPeminjamanScreen`. |
+| Hezkiel Rajani Aritonang | Menghubungkan `SumberPeminjamanJaringan` & `DaftarPeminjamanViewModel` di `App.kt` (beserta penyesuaian ViewModel lain) dan menambah `JaringanPeminjamanTest`. |
+
+REST API yang dipakai :
+- Base URL: `https://my-json-server.typicode.com/ibrahhmb/Praktikum-PAM-Kel14` (sumber data: `db.json`, endpoint `/peminjaman`)
+
+Tangkapan Layar Keadaan Memuat & Error (Android) :
+
+| Keadaan Memuat | Keadaan Error (Tombol Coba Lagi) |
+| :---: | :---: |
+| <img src="Screenshots/Memuat%20-%20P6.jpeg" alt="Keadaan Memuat" width="260" /> | <img src="Screenshots/Error%20-%20P6.jpeg" alt="Keadaan Error" width="260" /> |
