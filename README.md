@@ -37,5 +37,6 @@ Output Console :
 | Sahiva Syamdo Vinoza     | Membuat `LayarDaftarPeminjaman` (`LazyColumn`, pengolahan koleksi, dan FAB tambah data). |
 | Hezkiel Rajani Aritonang | Menghubungkan `App.kt` ke layar daftar dan menambahkan unit test (`DaftarPeminjamanTest`). |
 
-Tangkapan Layar Aplikasi (Android) :  
-![Layar Daftar Peminjaman](Screenshots/Layar%20Daftar%20Peminjaman%20-%20P3.png)
+Tangkapan Layar Aplikasi (Android) :
+
+<img src="Screenshots/Layar%20Daftar%20Peminjaman%20-%20P3.png" alt="Layar Daftar Peminjaman" width="300" />
