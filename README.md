@@ -40,3 +40,18 @@ Output Console :
 Tangkapan Layar Aplikasi (Android) :
 
 <img src="Screenshots/Layar%20Daftar%20Peminjaman%20-%20P3.png" alt="Layar Daftar Peminjaman" width="300" />
+
+### Minggu 4
+| Nama                     | Bagian Dikerjakan                                                                                              |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Menyimpan daftar peminjaman dalam `MutableStateFlow` dan menambah fungsi `tambah` di `SumberPeminjamanPalsu`.  |
+| Ibrahim Budi Satria      | Membuat `FormPeminjamanUiState` dengan kolom peminjaman buku dan validasi terhitung `bisaSimpan`.              |
+| Ariq Ramadhinov Ronny    | Membuat `FormPeminjamanViewModel` (`MutableStateFlow` private, `StateFlow` publik, dan validasi sebelum simpan). |
+| Sahiva Syamdo Vinoza     | Membuat komponen stateless `KolomTeks` yang dipakai ulang dan layar `FormPeminjamanScreen`.                    |
+| Hezkiel Rajani Aritonang | Menghubungkan FAB ke form dan daftar reaktif di `App.kt` serta menambahkan unit test (`FormPeminjamanTest`).   |
+
+Tangkapan Layar Aplikasi (Android) :
+
+| Form Tambah Peminjaman | Daftar Setelah Data Ditambah |
+| :---: | :---: |
+| <img src="Screenshots/Form%20Peminjaman%20-%20P4.png" alt="Form Tambah Peminjaman" width="280" /> | <img src="Screenshots/Daftar%20Setelah%20Tambah%20-%20P4.png" alt="Daftar Setelah Data Ditambah" width="280" /> |
