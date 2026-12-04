@@ -157,4 +157,4 @@ Klip Pendek Fitur Kamera (Android) :
 
 | Izin Diberikan | Izin Ditolak (Tetap Bisa Kirim + Buka Pengaturan) |
 | :---: | :---: |
-| <video src="Screenshots/Kamera-Diizinkan-P8.webm" controls width="260"></video> | <video src="Screenshots/Kamera-Ditolak-P8.webm" controls width="260"></video> |
+| <img src="Screenshots/Kamera-Diizinkan-P8.webp" alt="Izin Kamera Diberikan" width="260" /> | <img src="Screenshots/Kamera-Ditolak-P8.webp" alt="Izin Kamera Ditolak" width="260" /> |
