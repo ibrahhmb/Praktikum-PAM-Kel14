@@ -111,4 +111,4 @@ Tangkapan Layar Keadaan Memuat & Error (Android) :
 
 | Keadaan Memuat | Keadaan Error (Tombol Coba Lagi) |
 | :---: | :---: |
-| <img src="Screenshots/Memuat%20-%20P6.jpeg" alt="Keadaan Memuat" width="260" /> | <img src="Screenshots/Error%20-%20P6.jpeg" alt="Keadaan Error" width="260" /> |
+| <img src="Screenshots/Memuat%20-%20P6.png" alt="Keadaan Memuat" width="260" /> | <img src="Screenshots/Error%20-%20P6.png" alt="Keadaan Error" width="260" /> |
