@@ -194,3 +194,20 @@ Tangkapan Layar Kartu Saran AI (Android) :
 | Kartu Saran AI (Dapat Dikoreksi) |
 | :---: |
 | <img src="Screenshots/Asisten-AI-P9.png" alt="Kartu Saran AI" width="260" /> |
+
+### Minggu 10
+| Nama                     | Bagian Dikerjakan                                                                 |
+| :----------------------- | :-------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Konfigurasi dependensi Koin dan Compose UI Test pada `libs.versions.toml` & Gradle. |
+| Ibrahim Budi Satria      | Pemasangan modul Koin (`data`, `ui`, dan `koinViewModel` di layar).               |
+| Ariq Ramadhinov Ronny    | Pembuatan fake sumber data dan fitur AI (`SumberUji.kt`) tanpa jaringan/API key.  |
+| Sahiva Syamdo Vinoza     | Pembuatan 10 unit test untuk `UiState` dan `ViewModel` (`UnitTestMinggu10.kt`).   |
+| Hezkiel Rajani Aritonang | Pembuatan 3 UI test (form, daftar, dan layar AI) dengan `runComposeUiTest`.       |
+
+Perintah menjalankan test:
+```bash
+./gradlew :shared:desktopTest
+```
+
+Tangkapan Layar `desktopTest` Lulus :  
+![Desktop Test Minggu 10](Screenshots/DesktopTest%20-%20P10.png)
