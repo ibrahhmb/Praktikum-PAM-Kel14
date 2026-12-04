@@ -1,0 +1,30 @@
+CREATE TABLE PeminjamanEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    peminjam TEXT NOT NULL,
+    bukuId INTEGER NOT NULL,
+    judulBuku TEXT NOT NULL,
+    penulisBuku TEXT NOT NULL,
+    isbnBuku TEXT NOT NULL,
+    kategoriBuku TEXT,
+    tanggalPinjam TEXT NOT NULL,
+    catatan TEXT,
+    statusTipe TEXT NOT NULL,
+    batasPinjam TEXT,
+    petugas TEXT,
+    alasan TEXT
+);
+
+semua:
+SELECT * FROM PeminjamanEntity ORDER BY id DESC;
+
+byId:
+SELECT * FROM PeminjamanEntity WHERE id = ?;
+
+simpan:
+INSERT OR REPLACE INTO PeminjamanEntity(
+    id, peminjam, bukuId, judulBuku, penulisBuku, isbnBuku, kategoriBuku,
+    tanggalPinjam, catatan, statusTipe, batasPinjam, petugas, alasan
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM PeminjamanEntity;

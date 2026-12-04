@@ -1,0 +1,21 @@
+CREATE TABLE DrafEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    namaPeminjam TEXT NOT NULL,
+    judulBuku TEXT NOT NULL,
+    penulisBuku TEXT NOT NULL,
+    isbn TEXT NOT NULL,
+    kategori TEXT NOT NULL,
+    tanggalPinjam TEXT NOT NULL,
+    catatan TEXT NOT NULL
+);
+
+ambil:
+SELECT * FROM DrafEntity WHERE id = 1;
+
+simpan:
+INSERT OR REPLACE INTO DrafEntity(
+    id, namaPeminjam, judulBuku, penulisBuku, isbn, kategori, tanggalPinjam, catatan
+) VALUES (1, ?, ?, ?, ?, ?, ?, ?);
+
+hapus:
+DELETE FROM DrafEntity WHERE id = 1;
