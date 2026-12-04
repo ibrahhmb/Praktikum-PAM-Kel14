@@ -1,6 +1,5 @@
 package com.example.pinjemin
 
-import com.example.pinjemin.data.BukuDto
 import com.example.pinjemin.data.PeminjamanApi
 import com.example.pinjemin.data.PeminjamanDto
 import com.example.pinjemin.data.SumberPeminjamanJaringan
@@ -33,35 +32,30 @@ class JaringanPeminjamanTest {
     fun pemetaanDtoKeDomainMenanganiSemuaStatus() {
         val disetujui = PeminjamanDto(
             id = 1,
-            peminjam = "Budi",
-            buku = BukuDto(101, "Kotlin", "Jane", "123", "Teknologi"),
-            tanggalPinjam = "2026-12-01",
-            status = "Disetujui",
-            batasPinjam = "7 Hari",
-            petugas = "Ibu Sari"
+            userId = 1,
+            title = "kotlin multiplatform",
+            body = "Referensi praktikum"
         ).kePeminjaman()
         assertIs<StatusPeminjaman.Disetujui>(disetujui.status)
-        assertEquals("7 Hari", (disetujui.status as StatusPeminjaman.Disetujui).batasPinjam)
-
-        val ditolak = PeminjamanDto(
-            id = 2,
-            peminjam = "Rizky",
-            buku = BukuDto(102, "Algoritma", "Rinaldi"),
-            tanggalPinjam = "2026-12-02",
-            status = "Ditolak",
-            alasan = "Stok habis"
-        ).kePeminjaman()
-        assertIs<StatusPeminjaman.Ditolak>(ditolak.status)
-        assertEquals("Stok habis", (ditolak.status as StatusPeminjaman.Ditolak).alasan)
+        assertEquals("7 Hari", disetujui.status.batasPinjam)
 
         val diajukan = PeminjamanDto(
-            id = 3,
-            peminjam = "Fajar",
-            buku = BukuDto(103, "Basis Data", "Abdul"),
-            tanggalPinjam = "2026-12-03",
-            status = "Diajukan"
+            id = 2,
+            userId = 2,
+            title = "basis data",
+            body = ""
         ).kePeminjaman()
         assertEquals(StatusPeminjaman.Diajukan, diajukan.status)
+        assertNull(diajukan.catatan)
+
+        val ditolak = PeminjamanDto(
+            id = 3,
+            userId = 3,
+            title = "algoritma",
+            body = "Persiapan UTS"
+        ).kePeminjaman()
+        assertIs<StatusPeminjaman.Ditolak>(ditolak.status)
+        assertEquals("Stok buku sedang habis dipinjam", ditolak.status.alasan)
     }
 
     @Test
@@ -74,25 +68,15 @@ class JaringanPeminjamanTest {
             pathTerakhir = request.url.encodedPath
 
             when {
-                request.method == HttpMethod.Get && request.url.encodedPath.endsWith("/peminjaman") -> {
+                request.method == HttpMethod.Get && request.url.encodedPath.endsWith("/posts") -> {
                     respond(
                         content = """
                             [
                               {
                                 "id": 1,
-                                "peminjam": "Budi Santoso",
-                                "buku": {
-                                  "id": 101,
-                                  "judul": "Kotlin Multiplatform",
-                                  "penulis": "Jane Doe",
-                                  "isbn": "978-602-0001-01-1",
-                                  "kategori": "Teknologi"
-                                },
-                                "tanggalPinjam": "2026-11-20",
-                                "catatan": "Uji API",
-                                "status": "Disetujui",
-                                "batasPinjam": "7 Hari",
-                                "petugas": "Ibu Sari",
+                                "userId": 1,
+                                "title": "Kotlin Multiplatform",
+                                "body": "Uji API",
                                 "fieldTambahanTakDikenal": "diabaikan"
                               }
                             ]
@@ -102,21 +86,14 @@ class JaringanPeminjamanTest {
                     )
                 }
 
-                request.method == HttpMethod.Get && request.url.encodedPath.endsWith("/peminjaman/1") -> {
+                request.method == HttpMethod.Get && request.url.encodedPath.endsWith("/posts/1") -> {
                     respond(
                         content = """
                             {
                               "id": 1,
-                              "peminjam": "Budi Santoso",
-                              "buku": {
-                                "id": 101,
-                                "judul": "Kotlin Multiplatform",
-                                "penulis": "Jane Doe",
-                                "isbn": "978-602-0001-01-1",
-                                "kategori": "Teknologi"
-                              },
-                              "tanggalPinjam": "2026-11-20",
-                              "status": "Diajukan"
+                              "userId": 1,
+                              "title": "Kotlin Multiplatform",
+                              "body": ""
                             }
                         """.trimIndent(),
                         status = HttpStatusCode.OK,
@@ -124,22 +101,14 @@ class JaringanPeminjamanTest {
                     )
                 }
 
-                request.method == HttpMethod.Post && request.url.encodedPath.endsWith("/peminjaman") -> {
+                request.method == HttpMethod.Post && request.url.encodedPath.endsWith("/posts") -> {
                     respond(
                         content = """
                             {
                               "id": 9,
-                              "peminjam": "Sahiva",
-                              "buku": {
-                                "id": 0,
-                                "judul": "Ktor Client",
-                                "penulis": "JetBrains",
-                                "isbn": "-",
-                                "kategori": "Networking"
-                              },
-                              "tanggalPinjam": "2026-12-04",
-                              "catatan": "Pengajuan baru",
-                              "status": "Diajukan"
+                              "userId": 1,
+                              "title": "Ktor Client",
+                              "body": "Pengajuan baru"
                             }
                         """.trimIndent(),
                         status = HttpStatusCode.Created,
@@ -156,17 +125,17 @@ class JaringanPeminjamanTest {
 
         val daftar = sumber.semua()
         assertEquals(1, daftar.size)
-        assertEquals("Budi Santoso", daftar.first().peminjam)
+        assertEquals("Anggota #1", daftar.first().peminjam)
         assertEquals(HttpMethod.Get, methodTerakhir)
 
         val detail = sumber.ambil(1)
         assertEquals(1, detail.id)
-        assertEquals("/peminjaman/1", pathTerakhir)
+        assertEquals("/posts/1", pathTerakhir)
 
         val baru = sumber.kirim(detail.copy(id = 0, peminjam = "Sahiva"))
         assertEquals(HttpMethod.Post, methodTerakhir)
         assertEquals(9, baru.id)
-        assertEquals("Sahiva", baru.peminjam)
+        assertEquals("Anggota #1", baru.peminjam)
 
         client.close()
     }
@@ -194,15 +163,9 @@ class JaringanPeminjamanTest {
                     [
                       {
                         "id": 4,
-                        "peminjam": "Nadia Putri",
-                        "buku": {
-                          "id": 104,
-                          "judul": "Desain Antarmuka",
-                          "penulis": "Don Norman",
-                          "isbn": "978-046-5050-65-9"
-                        },
-                        "tanggalPinjam": "2026-11-24",
-                        "status": "Diajukan"
+                        "userId": 4,
+                        "title": "Desain Antarmuka",
+                        "body": "Bahan tugas besar"
                       }
                     ]
                 """.trimIndent(),
@@ -218,7 +181,7 @@ class JaringanPeminjamanTest {
         vmSukses.prosesMuat()
         val stateBerhasil = assertIs<DaftarPeminjamanUiState.Berhasil>(vmSukses.state.value)
         assertEquals(1, stateBerhasil.daftar.size)
-        assertEquals("Nadia Putri", stateBerhasil.daftar.first().peminjam)
+        assertEquals("Anggota #4", stateBerhasil.daftar.first().peminjam)
         clientSukses.close()
     }
 

@@ -105,7 +105,7 @@ Tangkapan Layar Kelima Layar (Android) :
 | Hezkiel Rajani Aritonang | Menghubungkan `SumberPeminjamanJaringan` & `DaftarPeminjamanViewModel` di `App.kt` (beserta penyesuaian ViewModel lain) dan menambah `JaringanPeminjamanTest`. |
 
 REST API yang dipakai :
-- Base URL: `https://my-json-server.typicode.com/ibrahhmb/Praktikum-PAM-Kel14` (sumber data: `db.json`, endpoint `/peminjaman`)
+- Base URL: `https://jsonplaceholder.typicode.com` (endpoint `/posts` untuk GET daftar, GET detail, dan POST pengajuan)
 
 Tangkapan Layar Keadaan Memuat & Error (Android) :
 

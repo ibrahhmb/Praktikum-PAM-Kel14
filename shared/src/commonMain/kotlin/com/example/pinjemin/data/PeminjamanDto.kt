@@ -6,109 +6,58 @@ import com.example.pinjemin.model.StatusPeminjaman
 import kotlinx.serialization.Serializable
 
 /**
- * Representasi JSON untuk objek buku yang dikirim dan diterima dari REST API.
- */
-@Serializable
-data class BukuDto(
-    val id: Int = 0,
-    val judul: String,
-    val penulis: String,
-    val isbn: String = "-",
-    val kategori: String? = null
-)
-
-/**
- * Representasi JSON lengkap untuk satu data peminjaman dari server.
+ * Representasi JSON dari endpoint `/posts` JSONPlaceholder yang dipetakan ke domain [Peminjaman].
  */
 @Serializable
 data class PeminjamanDto(
     val id: Int,
-    val peminjam: String,
-    val buku: BukuDto,
-    val tanggalPinjam: String,
-    val catatan: String? = null,
-    val status: String = "Diajukan",
-    val batasPinjam: String? = null,
-    val petugas: String? = null,
-    val alasan: String? = null
+    val userId: Int = 1,
+    val title: String,
+    val body: String = ""
 )
 
 /**
- * Payload JSON untuk membuat pengajuan peminjaman baru melalui POST.
+ * Payload JSON untuk membuat pengajuan peminjaman baru melalui POST `/posts`.
  */
 @Serializable
 data class PeminjamanBaruDto(
-    val peminjam: String,
-    val buku: BukuDto,
-    val tanggalPinjam: String,
-    val catatan: String? = null,
-    val status: String = "Diajukan",
-    val batasPinjam: String? = null,
-    val petugas: String? = null,
-    val alasan: String? = null
-)
-
-fun BukuDto.keBuku(): Buku = Buku(
-    id = id,
-    judul = judul,
-    penulis = penulis,
-    isbn = isbn.ifBlank { "-" },
-    kategori = kategori?.takeIf { it.isNotBlank() }
-)
-
-fun Buku.keBukuDto(): BukuDto = BukuDto(
-    id = id,
-    judul = judul,
-    penulis = penulis,
-    isbn = isbn,
-    kategori = kategori
+    val userId: Int = 1,
+    val title: String,
+    val body: String = ""
 )
 
 fun PeminjamanDto.kePeminjaman(): Peminjaman {
-    val statusDomain = when (status.trim().lowercase()) {
-        "disetujui" -> StatusPeminjaman.Disetujui(
-            batasPinjam = batasPinjam?.ifBlank { null } ?: "7 Hari",
-            petugas = petugas?.ifBlank { null } ?: "Petugas Perpus"
+    val statusDomain = when (id % 3) {
+        1 -> StatusPeminjaman.Disetujui(
+            batasPinjam = "7 Hari",
+            petugas = "Petugas Perpus"
         )
-        "ditolak" -> StatusPeminjaman.Ditolak(
-            alasan = alasan?.ifBlank { null } ?: "Pengajuan ditolak petugas"
+        2 -> StatusPeminjaman.Diajukan
+        else -> StatusPeminjaman.Ditolak(
+            alasan = "Stok buku sedang habis dipinjam"
         )
-        else -> StatusPeminjaman.Diajukan
     }
+
+    val judulBuku = title.trim().replaceFirstChar { it.uppercase() }
 
     return Peminjaman(
         id = id,
-        peminjam = peminjam,
-        buku = buku.keBuku(),
-        tanggalPinjam = tanggalPinjam,
-        catatan = catatan?.takeIf { it.isNotBlank() },
+        peminjam = "Anggota #$userId",
+        buku = Buku(
+            id = 100 + id,
+            judul = judulBuku,
+            penulis = "Koleksi Perpustakaan #$userId",
+            isbn = "978-602-0001-${id.toString().padStart(2, '0')}",
+            kategori = "Umum"
+        ),
+        tanggalPinjam = "2026-12-04",
+        catatan = body.trim().takeIf { it.isNotEmpty() },
         status = statusDomain
     )
 }
 
-fun Peminjaman.kePeminjamanBaruDto(): PeminjamanBaruDto = when (val st = status) {
-    StatusPeminjaman.Diajukan -> PeminjamanBaruDto(
-        peminjam = peminjam,
-        buku = buku.keBukuDto(),
-        tanggalPinjam = tanggalPinjam,
-        catatan = catatan,
-        status = "Diajukan"
-    )
-    is StatusPeminjaman.Disetujui -> PeminjamanBaruDto(
-        peminjam = peminjam,
-        buku = buku.keBukuDto(),
-        tanggalPinjam = tanggalPinjam,
-        catatan = catatan,
-        status = "Disetujui",
-        batasPinjam = st.batasPinjam,
-        petugas = st.petugas
-    )
-    is StatusPeminjaman.Ditolak -> PeminjamanBaruDto(
-        peminjam = peminjam,
-        buku = buku.keBukuDto(),
-        tanggalPinjam = tanggalPinjam,
-        catatan = catatan,
-        status = "Ditolak",
-        alasan = st.alasan
-    )
-}
+fun Peminjaman.kePeminjamanBaruDto(): PeminjamanBaruDto = PeminjamanBaruDto(
+    userId = 1,
+    title = buku.judul,
+    body = catatan ?: "Peminjam: $peminjam"
+)
