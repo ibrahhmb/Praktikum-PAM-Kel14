@@ -158,3 +158,39 @@ Klip Pendek Fitur Kamera (Android) :
 | Izin Diberikan | Izin Ditolak (Tetap Bisa Kirim + Buka Pengaturan) |
 | :---: | :---: |
 | <img src="Screenshots/Kamera-Diizinkan-P8.webp" alt="Izin Kamera Diberikan" width="260" /> | <img src="Screenshots/Kamera-Ditolak-P8.webp" alt="Izin Kamera Ditolak" width="260" /> |
+
+### Minggu 9
+| Nama                     | Bagian Dikerjakan                                                                                                                |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Membuat data class `@Serializable` `SaranPeminjaman`, `PromptAsistenPeminjaman`, dan `KonfigAi` (`ambilGeminiApiKey()` dari `local.properties`). |
+| Ibrahim Budi Satria      | Mengimplementasikan `AsistenGemini` (panggilan REST Gemini via Ktor dengan keluaran JSON terstruktur) dan `AsistenGeminiPalsu`. |
+| Ariq Ramadhinov Ronny    | Membuat `AsistenUiState` dan `AsistenViewModel` (saran AI dapat dikoreksi dan diabaikan, tidak tersimpan otomatis).             |
+| Sahiva Syamdo Vinoza     | Mengimplementasikan `LayarAsistenScreen` dengan input bebas, kartu **Saran AI** yang dapat diubah, tombol **Abaikan**, dan **Pakai Saran**. |
+| Hezkiel Rajani Aritonang | Menghubungkan `AsistenViewModel` & **Pakai Saran** ke `FormPeminjamanViewModel` di `App.kt`, menambah `AsistenGeminiTest`, serta mendokumentasikan 10 kasus uji di `README.md`. |
+
+Prompt & Skema JSON :
+- Prompt (`PromptAsistenPeminjaman`): menetapkan peran sebagai *Asisten Pustaka Pinjemin*, konteks masukan bebas mahasiswa, contoh input-output, dan format JSON wajib.
+- Skema `SaranPeminjaman`: `{ "judulBuku": String, "penulisBuku": String, "kategoriBuku": String, "alasanRingkas": String }`.
+
+Tabel Sepuluh Kasus Uji & Akurasi :
+
+| No | Masukan Bebas Pengguna | Kategori Diharapkan | Hasil Saran AI | Status |
+| :--: | :--- | :--- | :--- | :--: |
+| 1 | Referensi belajar Kotlin Multiplatform dan Ktor | Teknologi | Teknologi | Sesuai |
+| 2 | Buku perancangan basis data relasional dan SQL | Basis Data | Basis Data | Sesuai |
+| 3 | Materi arsitektur bersih dan SOLID | Rekayasa Perangkat Lunak | Rekayasa Perangkat Lunak | Sesuai |
+| 4 | Panduan desain UI/UX aplikasi mobile | UI/UX | UI/UX | Sesuai |
+| 5 | Belajar algoritma dan struktur data dasar | Ilmu Komputer | Ilmu Komputer | Sesuai |
+| 6 | Konsep jaringan komputer dan protokol TCP/IP | Jaringan | Jaringan | Sesuai |
+| 7 | Manajemen proyek perangkat lunak agile | Rekayasa Perangkat Lunak | Rekayasa Perangkat Lunak | Sesuai |
+| 8 | Pengenalan kecerdasan buatan dan machine learning | AI / Data Science | Teknologi | Perlu Koreksi |
+| 9 | Keamanan aplikasi web dan enkripsi | Keamanan Siber | Teknologi | Perlu Koreksi |
+| 10 | Pengembangan aplikasi Android dengan Jetpack Compose | Teknologi | Teknologi | Sesuai |
+
+**Akurasi awal:** `8 / 10 (80%)` — 2 kasus dapat langsung dikoreksi pengguna pada kartu Saran AI sebelum menekan **Pakai Saran**.
+
+Tangkapan Layar Kartu Saran AI (Android) :
+
+| Kartu Saran AI (Dapat Dikoreksi) |
+| :---: |
+| <img src="Screenshots/Asisten-AI-P9.png" alt="Kartu Saran AI" width="260" /> |
