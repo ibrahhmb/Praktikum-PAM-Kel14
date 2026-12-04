@@ -9,6 +9,7 @@ import com.example.pinjemin.data.pesanUntuk
 import com.example.pinjemin.model.Buku
 import com.example.pinjemin.model.Peminjaman
 import com.example.pinjemin.model.StatusPeminjaman
+import com.example.pinjemin.platform.HasilFoto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,6 +98,25 @@ class FormPeminjamanViewModel(
 
     fun resetPesan() {
         _uiState.update { it.copy(pesan = null) }
+    }
+
+    fun tanganiHasilFoto(hasil: HasilFoto) {
+        when (hasil) {
+            is HasilFoto.Berhasil -> _uiState.update {
+                it.copy(
+                    labelFoto = hasil.labelFoto,
+                    izinKameraDitolak = false,
+                    pesan = null
+                )
+            }
+            HasilFoto.Ditolak -> _uiState.update {
+                it.copy(
+                    izinKameraDitolak = true,
+                    pesan = "Izin kamera ditolak. Pengajuan tetap bisa dikirim tanpa foto buku."
+                )
+            }
+            HasilFoto.Dibatalkan -> Unit
+        }
     }
 
     /**

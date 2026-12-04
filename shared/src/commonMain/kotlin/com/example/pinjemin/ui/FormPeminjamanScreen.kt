@@ -25,6 +25,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.pinjemin.platform.bukaPengaturanAplikasi
+import com.example.pinjemin.platform.rememberAmbilFoto
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +54,7 @@ fun FormPeminjamanScreen(
     modifier: Modifier = Modifier
 ) {
     val state by vm.uiState.collectAsState()
+    val peluncurFoto = rememberAmbilFoto(onHasil = vm::tanganiHasilFoto)
     val scrollState = rememberScrollState()
 
     Scaffold(
@@ -141,6 +145,30 @@ fun FormPeminjamanScreen(
                             singleLine = false,
                             minLines = 2
                         )
+
+                        OutlinedButton(
+                            onClick = { peluncurFoto.luncurkan() },
+                            enabled = !state.sedangMenyimpan,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = if (state.labelFoto != null) {
+                                    "Ubah Foto Buku (${state.labelFoto})"
+                                } else {
+                                    "Ambil Foto Buku (Opsional)"
+                                }
+                            )
+                        }
+
+                        if (state.izinKameraDitolak) {
+                            TextButton(
+                                onClick = { bukaPengaturanAplikasi() },
+                                modifier = Modifier.align(Alignment.End)
+                            ) {
+                                Text("Buka Pengaturan")
+                            }
+                        }
                     }
                 }
 
