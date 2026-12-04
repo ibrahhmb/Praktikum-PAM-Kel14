@@ -1,12 +1,17 @@
 package com.example.pinjemin.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,12 +55,42 @@ fun DaftarPeminjamanScreen(
         }
 
         is DaftarPeminjamanUiState.Berhasil -> {
-            LayarDaftarPeminjaman(
-                semua = state.daftar,
-                onPilihPeminjaman = onPilihPeminjaman,
-                onTambahPeminjaman = onTambahPeminjaman,
-                modifier = modifier
-            )
+            Column(modifier = modifier.fillMaxSize()) {
+                state.pesanOffline?.let { pesan ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFFEF3C7))
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = pesan,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = Color(0xFF92400E),
+                                fontWeight = FontWeight.Medium
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onCobaLagi) {
+                            Text(
+                                text = "Segarkan",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = Color(0xFF92400E),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                    }
+                }
+                LayarDaftarPeminjaman(
+                    semua = state.daftar,
+                    onPilihPeminjaman = onPilihPeminjaman,
+                    onTambahPeminjaman = onTambahPeminjaman,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         is DaftarPeminjamanUiState.Gagal -> {

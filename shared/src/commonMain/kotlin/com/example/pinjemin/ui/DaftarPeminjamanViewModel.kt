@@ -3,6 +3,7 @@ package com.example.pinjemin.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pinjemin.data.Sumber
+import com.example.pinjemin.data.SumberPeminjamanOffline
 import com.example.pinjemin.data.pesanUntuk
 import com.example.pinjemin.model.Peminjaman
 import kotlinx.coroutines.CancellationException
@@ -26,6 +27,16 @@ class DaftarPeminjamanViewModel(
 
     init {
         if (autoMuat) {
+            if (sumber is SumberPeminjamanOffline) {
+                viewModelScope.launch {
+                    sumber.pantauSemua().collect { daftar ->
+                        if (daftar.isNotEmpty()) {
+                            val pesanLama = (_state.value as? DaftarPeminjamanUiState.Berhasil)?.pesanOffline
+                            _state.value = DaftarPeminjamanUiState.Berhasil(daftar, pesanLama)
+                        }
+                    }
+                }
+            }
             muat()
         }
     }
@@ -40,6 +51,31 @@ class DaftarPeminjamanViewModel(
     }
 
     internal suspend fun prosesMuat() {
+        if (sumber is SumberPeminjamanOffline) {
+            val lokalAwal = sumber.semua()
+            if (lokalAwal.isEmpty()) {
+                _state.value = DaftarPeminjamanUiState.Memuat
+            }
+            try {
+                sumber.segarkan()
+                val terbaru = sumber.semua()
+                _state.value = DaftarPeminjamanUiState.Berhasil(terbaru, pesanOffline = null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val lokal = sumber.semua()
+                if (lokal.isNotEmpty()) {
+                    _state.value = DaftarPeminjamanUiState.Berhasil(
+                        daftar = lokal,
+                        pesanOffline = "Mode offline: ${pesanUntuk(e)}"
+                    )
+                } else {
+                    _state.value = DaftarPeminjamanUiState.Gagal(pesanUntuk(e))
+                }
+            }
+            return
+        }
+
         _state.value = DaftarPeminjamanUiState.Memuat
         try {
             val data = sumber.semua()

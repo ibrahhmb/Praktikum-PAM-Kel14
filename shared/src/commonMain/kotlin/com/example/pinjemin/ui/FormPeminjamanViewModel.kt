@@ -3,6 +3,7 @@ package com.example.pinjemin.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pinjemin.data.Sumber
+import com.example.pinjemin.data.SumberPeminjamanOffline
 import com.example.pinjemin.data.SumberPeminjamanPalsu
 import com.example.pinjemin.data.pesanUntuk
 import com.example.pinjemin.model.Buku
@@ -28,32 +29,70 @@ class FormPeminjamanViewModel(
     private val _uiState = MutableStateFlow(FormPeminjamanUiState())
     val uiState: StateFlow<FormPeminjamanUiState> = _uiState.asStateFlow()
 
+    init {
+        if (sumber is SumberPeminjamanOffline) {
+            sumber.ambilDraf()?.let { draf ->
+                _uiState.value = FormPeminjamanUiState(
+                    namaPeminjam = draf.namaPeminjam,
+                    judulBuku = draf.judulBuku,
+                    penulisBuku = draf.penulisBuku,
+                    isbnBuku = draf.isbn,
+                    kategoriBuku = draf.kategori,
+                    tanggalPinjam = draf.tanggalPinjam,
+                    catatan = draf.catatan
+                )
+            }
+        }
+    }
+
+    private fun simpanDrafJikaOffline() {
+        if (sumber is SumberPeminjamanOffline) {
+            val s = _uiState.value
+            sumber.simpanDraf(
+                namaPeminjam = s.namaPeminjam,
+                judulBuku = s.judulBuku,
+                penulisBuku = s.penulisBuku,
+                isbn = s.isbnBuku,
+                kategori = s.kategoriBuku,
+                tanggalPinjam = s.tanggalPinjam,
+                catatan = s.catatan
+            )
+        }
+    }
+
     fun ubahNamaPeminjam(teks: String) {
         _uiState.update { it.copy(namaPeminjam = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahJudulBuku(teks: String) {
         _uiState.update { it.copy(judulBuku = teks.take(80), pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahPenulisBuku(teks: String) {
         _uiState.update { it.copy(penulisBuku = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahIsbnBuku(teks: String) {
         _uiState.update { it.copy(isbnBuku = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahKategoriBuku(teks: String) {
         _uiState.update { it.copy(kategoriBuku = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahTanggalPinjam(teks: String) {
         _uiState.update { it.copy(tanggalPinjam = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun ubahCatatan(teks: String) {
         _uiState.update { it.copy(catatan = teks, pesan = null) }
+        simpanDrafJikaOffline()
     }
 
     fun resetPesan() {
@@ -107,6 +146,9 @@ class FormPeminjamanViewModel(
 
         return try {
             val peminjamanBaru = sumber.kirim(kandidat)
+            if (sumber is SumberPeminjamanOffline) {
+                sumber.hapusDraf()
+            }
             _uiState.value = FormPeminjamanUiState(
                 pesan = "Peminjaman #${peminjamanBaru.id} berhasil diajukan"
             )

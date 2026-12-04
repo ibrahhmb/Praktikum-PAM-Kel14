@@ -7,6 +7,9 @@ import com.example.pinjemin.model.Peminjaman
  */
 sealed interface DaftarPeminjamanUiState {
     data object Memuat : DaftarPeminjamanUiState
-    data class Berhasil(val daftar: List<Peminjaman>) : DaftarPeminjamanUiState
+    data class Berhasil(
+        val daftar: List<Peminjaman>,
+        val pesanOffline: String? = null
+    ) : DaftarPeminjamanUiState
     data class Gagal(val pesan: String) : DaftarPeminjamanUiState
 }
