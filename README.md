@@ -112,3 +112,23 @@ Tangkapan Layar Keadaan Memuat & Error (Android) :
 | Keadaan Memuat | Keadaan Error (Tombol Coba Lagi) |
 | :---: | :---: |
 | <img src="Screenshots/Memuat%20-%20P6.png" alt="Keadaan Memuat" width="260" /> | <img src="Screenshots/Error%20-%20P6.png" alt="Keadaan Error" width="260" /> |
+
+### Minggu 7
+| Nama                     | Bagian Dikerjakan                                                                                                                |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Menambahkan dependensi SQLDelight dan skema `.sq` (`Peminjaman.sq` dengan query `semua`, `byId`, `simpan`, `hapusSemua`, serta `Draf.sq`). |
+| Ibrahim Budi Satria      | Membuat `expect`/`actual DriverFactory` untuk Android (`AndroidSqliteDriver`) dan iOS (`NativeSqliteDriver`) serta `buatDatabase()`. |
+| Ariq Ramadhinov Ronny    | Mengimplementasikan `SumberPeminjamanOffline` (`pantauSemua`, `segarkan`, serta `simpanDraf`, `ambilDraf`, `hapusDraf`).          |
+| Sahiva Syamdo Vinoza     | Memperbarui `DaftarPeminjamanViewModel`, `DaftarPeminjamanScreen` (banner mode offline), dan `FormPeminjamanViewModel` (draf otomatis). |
+| Hezkiel Rajani Aritonang | Menghubungkan `DriverFactory` & `SumberPeminjamanOffline` di `App.kt`, `MainActivity.kt`, `MainViewController.kt`, serta menambah `OfflinePeminjamanTest`. |
+
+Alur Offline-First :
+1. `DaftarPeminjamanViewModel` mengamati tabel `PeminjamanEntity` melalui `pantauSemua()` (`Flow`) sehingga daftar langsung tampil dari database lokal.
+2. `segarkan()` mengambil data terbaru dari REST API lalu menyimpannya ke SQLDelight; jika jaringan gagal (mode pesawat), daftar terakhir tetap tampil dengan banner pesan kecil di atasnya.
+3. Setiap perubahan input di `FormPeminjamanViewModel` otomatis disimpan ke `DrafEntity`, dipulihkan saat form dibuka ulang, dan dihapus setelah pengajuan berhasil dikirim.
+
+Tangkapan Layar Mode Pesawat (Android) :
+
+|                               Daftar Saat Mode Pesawat                               |
+|:------------------------------------------------------------------------------------:|
+| <img src="Screenshots/Offline%20-%20P7.png" alt="Daftar Mode Pesawat" width="260" /> |

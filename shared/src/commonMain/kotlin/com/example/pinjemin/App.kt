@@ -27,9 +27,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.pinjemin.data.DriverFactory
 import com.example.pinjemin.data.PeminjamanApi
+import com.example.pinjemin.data.Sumber
 import com.example.pinjemin.data.SumberPeminjamanJaringan
+import com.example.pinjemin.data.SumberPeminjamanOffline
 import com.example.pinjemin.data.buatClient
+import com.example.pinjemin.data.buatDatabase
+import com.example.pinjemin.model.Peminjaman
 import com.example.pinjemin.nav.RuteAsisten
 import com.example.pinjemin.nav.RuteBeranda
 import com.example.pinjemin.nav.RuteDetail
@@ -49,7 +54,7 @@ import com.example.pinjemin.ui.LayarProfilScreen
 
 @Composable
 @Preview
-fun App() {
+fun App(driverFactory: DriverFactory? = null) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             val httpClient = remember { buatClient() }
@@ -57,8 +62,13 @@ fun App() {
                 onDispose { httpClient.close() }
             }
 
-            val sumberJaringan = remember(httpClient) {
-                SumberPeminjamanJaringan(PeminjamanApi(httpClient))
+            val sumberJaringan: Sumber<Peminjaman> = remember(httpClient, driverFactory) {
+                val api = PeminjamanApi(httpClient)
+                if (driverFactory != null) {
+                    SumberPeminjamanOffline(buatDatabase(driverFactory), api)
+                } else {
+                    SumberPeminjamanJaringan(api)
+                }
             }
 
             val daftarViewModel: DaftarPeminjamanViewModel = viewModel {
