@@ -27,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.pinjemin.ai.AsistenGemini
 import com.example.pinjemin.data.DriverFactory
 import com.example.pinjemin.data.PeminjamanApi
 import com.example.pinjemin.data.Sumber
@@ -42,6 +43,7 @@ import com.example.pinjemin.nav.RuteForm
 import com.example.pinjemin.nav.RuteProfil
 import com.example.pinjemin.nav.TAB_UTAMA
 import com.example.pinjemin.nav.pindahTab
+import com.example.pinjemin.ui.AsistenViewModel
 import com.example.pinjemin.ui.DaftarPeminjamanScreen
 import com.example.pinjemin.ui.DaftarPeminjamanUiState
 import com.example.pinjemin.ui.DaftarPeminjamanViewModel
@@ -142,7 +144,18 @@ fun App(driverFactory: DriverFactory? = null) {
                     }
 
                     composable<RuteAsisten> {
-                        LayarAsistenScreen()
+                        val asistenViewModel: AsistenViewModel = viewModel {
+                            AsistenViewModel(AsistenGemini(httpClient))
+                        }
+                        LayarAsistenScreen(
+                            vm = asistenViewModel,
+                            onPakaiSaran = { saran ->
+                                formViewModel.ubahJudulBuku(saran.judulBuku)
+                                formViewModel.ubahPenulisBuku(saran.penulisBuku)
+                                formViewModel.ubahKategoriBuku(saran.kategoriBuku)
+                                nav.navigate(RuteForm)
+                            }
+                        )
                     }
 
                     composable<RuteProfil> {
