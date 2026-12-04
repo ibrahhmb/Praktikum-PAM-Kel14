@@ -132,3 +132,29 @@ Tangkapan Layar Mode Pesawat (Android) :
 |                               Daftar Saat Mode Pesawat                               |
 |:------------------------------------------------------------------------------------:|
 | <img src="Screenshots/Offline%20-%20P7.png" alt="Daftar Mode Pesawat" width="260" /> |
+
+### Minggu 8
+| Nama                     | Bagian Dikerjakan                                                                                                                |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| Deva Hafid Chairul Fani  | Membuat kontrak `expect` di `commonMain` (`AmbilFoto.kt`: `HasilFoto`, `PeluncurFoto`, `rememberAmbilFoto`, `bukaPengaturanAplikasi`, `PeluncurFotoPalsu`). |
+| Ibrahim Budi Satria      | Mengimplementasikan `actual rememberAmbilFoto` & `bukaPengaturanAplikasi` di `androidMain` serta menambahkan izin `CAMERA` di `AndroidManifest.xml`. |
+| Ariq Ramadhinov Ronny    | Mengimplementasikan `actual rememberAmbilFoto` & `bukaPengaturanAplikasi` di `iosMain` serta menambahkan `NSCameraUsageDescription` di `Info.plist`. |
+| Sahiva Syamdo Vinoza     | Mengintegrasikan tombol ambil foto opsional, pesan saat izin ditolak, dan tombol Buka Pengaturan ke `FormPeminjamanUiState`, `FormPeminjamanViewModel`, & `FormPeminjamanScreen`. |
+| Hezkiel Rajani Aritonang | Menambahkan unit test `PlatformFotoTest` (skenario izin diberikan & ditolak) serta mendokumentasikan tabel pola fitur platform di `README.md`. |
+
+Tabel Pola Fitur Platform (Kamera) :
+
+| Aspek | Detail Implementasi |
+| :--- | :--- |
+| Fitur | Ambil foto sampul buku opsional saat mengajukan peminjaman |
+| Kontrak `commonMain` | `expect fun rememberAmbilFoto(...)`, `expect fun bukaPengaturanAplikasi()`, `PeluncurFotoPalsu` |
+| Implementasi Android | `ActivityResultContracts.RequestPermission` + `TakePicturePreview` + `Settings.ACTION_APPLICATION_DETAILS_SETTINGS` |
+| Implementasi iOS | `AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo)` + `UIApplicationOpenSettingsURLString` |
+| Deklarasi Izin | `android.permission.CAMERA` (`AndroidManifest.xml`) & `NSCameraUsageDescription` (`Info.plist`) |
+| Jalur Saat Izin Ditolak | Menampilkan pesan singkat + tombol **Buka Pengaturan**; pengajuan peminjaman tetap bisa dikirim tanpa foto |
+
+Klip Pendek Fitur Kamera (Android) :
+
+| Izin Diberikan | Izin Ditolak (Tetap Bisa Kirim + Buka Pengaturan) |
+| :---: | :---: |
+| <video src="Screenshots/Kamera-Diizinkan-P8.webm" controls width="260"></video> | <video src="Screenshots/Kamera-Ditolak-P8.webm" controls width="260"></video> |
